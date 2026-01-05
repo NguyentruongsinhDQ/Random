@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thần Số Học Trực Tuyến</title>
+    <style>
+        :root {
+            --primary-color: #6a1b9a; /* Tím đậm */
+            --secondary-color: #9c4dcc; /* Tím nhạt */
+            --bg-color: #f3e5f5; /* Nền tím rất nhạt */
+            --text-color: #333;
+            --white: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: var(--white);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(106, 27, 154, 0.2);
+            width: 100%;
+            max-width: 500px;
+        }
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1bee7;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box; /* Quan trọng để không vỡ layout */
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: var(--secondary-color);
+        }
+        #result {
+            margin-top: 25px;
+            display: none; /* Ẩn khi chưa có kết quả */
+        }
+        .card {
+            background: #f8f0fc;
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        .card h3 {
+            margin: 0 0 5px 0;
+            color: var(--primary-color);
+        }
+        .number-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--secondary-color);
+            float: right;
+        }
+        .meaning {
+            font-size: 0.9em;
+            color: #555;
+            font-style: italic;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Tra Cứu Thần Số Học</h1>
+    
+    <div class="form-group">
+        <label>Họ và Tên (Đầy đủ)</label>
+        <input type="text" id="fullName" placeholder="Ví dụ: Nguyễn Văn A">
+    </div>
+
+    <div class="form-group">
+        <label>Ngày sinh (Dương lịch)</label>
+        <input type="date" id="birthDate">
+    </div>
+
+    <button onclick="calculateNumerology()">Xem Kết Quả</button>
+
+    <div id="result">
+        <div class="card">
+            <span class="number-display" id="lifePathNum">0</span>
+            <h3>Số Đường Đời</h3>
+            <p>Bài học lớn nhất bạn cần tốt nghiệp trong cuộc đời này.</p>
+        </div>
+
+        <div class="card">
+            <span class="number-display" id="destinyNum">0</span>
+            <h3>Số Sứ Mệnh</h3>
+            <p>Năng lực tự nhiên và đích đến của sự nghiệp.</p>
+        </div>
+
+        <div class="card">
+            <span class="number-display" id="soulNum">0</span>
+            <h3>Số Linh Hồn</h3>
+            <p>Khát khao thầm kín bên trong bạn.</p>
+        </div>
+    </div>
+    
+    <div class="footer">
+        Được xây dựng bởi AI & Bạn
+    </div>
+</div>
+
+<script>
+    // Bảng quy đổi chữ cái ra số (Hệ thống Pythagoras)
+    const charMap = {
+        'a':1, 'j':1, 's':1,
+        'b':2, 'k':2, 't':2,
+        'c':3, 'l':3, 'u':3,
+        'd':4, 'm':4, 'v':4,
+        'e':5, 'n':5, 'w':5,
+        'f':6, 'o':6, 'x':6,
+        'g':7, 'p':7, 'y':7,
+        'h':8, 'q':8, 'z':8
+    };
+
+    // Hàm xóa dấu tiếng Việt
+    function removeVietnameseTones(str) {
+        str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g,"a"); 
+        str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g,"e"); 
+        str = str.replace(/ì|í|ị|ỉ|ĩ/g,"i"); 
+        str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g,"o"); 
+        str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g,"u"); 
+        str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g,"y"); 
+        str = str.replace(/đ/g,"d");
+        return str;
+    }
+
+    // Hàm rút gọn số về 1 chữ số (trừ 11, 22, 33)
+    function reduceNumber(num) {
+        while (num > 9 && num !== 11 && num !== 22 && num !== 33) {
+            let sum = 0;
+            String(num).split('').forEach(n => sum += parseInt(n));
+            num = sum;
+        }
+        return num;
+    }
+
+    function calculateNumerology() {
+        const nameInput = document.getElementById('fullName').value.toLowerCase().trim();
+        const dateInput = document.getElementById('birthDate').value;
+
+        if (!nameInput || !dateInput) {
+            alert("Vui lòng nhập đầy đủ thông tin!");
+            return;
+        }
+
+        // 1. TÍNH SỐ ĐƯỜNG ĐỜI (Từ ngày sinh)
+        const dateParts = dateInput.split('-'); // yyyy-mm-dd
+        let totalDate = 0;
+        // Cộng tổng từng cụm: Năm + Tháng + Ngày
+        dateParts.forEach(part => {
+             totalDate += parseInt(part);
+        });
+        // Rút gọn tổng đó
+        const lifePath = reduceNumber(totalDate); // Cách tính nhanh, có thể tinh chỉnh theo trường phái
+
+        // 2. TÍNH SỐ TÊN (Sứ mệnh & Linh hồn)
+        const unsignedName = removeVietnameseTones(nameInput);
+        let destinySum = 0; // Tổng tất cả chữ cái
+        let soulSum = 0;    // Tổng nguyên âm
+
+        const vowels = ['a', 'e', 'i', 'o', 'u']; // y cần xét riêng nhưng làm đơn giản trước
+        
+        for (let char of unsignedName) {
+            if (charMap[char]) {
+                destinySum += charMap[char];
+                if (vowels.includes(char)) {
+                    soulSum += charMap[char];
+                }
+            }
+        }
+
+        const destiny = reduceNumber(destinySum);
+        const soul = reduceNumber(soulSum);
+
+        // Hiển thị kết quả
+        document.getElementById('lifePathNum').innerText = lifePath;
+        document.getElementById('destinyNum').innerText = destiny;
+        document.getElementById('soulNum').innerText = soul;
+        
+        document.getElementById('result').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
